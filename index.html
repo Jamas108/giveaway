@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giveaway Summit 1 - JAMAS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 50px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 2;
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .prize {
+            font-size: 2.5em;
+            color: #ff6b6b;
+            font-weight: bold;
+            margin: 30px 0;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                text-shadow: 0 0 10px #ff6b6b, 0 0 20px #ff6b6b;
+            }
+            50% {
+                text-shadow: 0 0 20px #ff6b6b, 0 0 40px #ff6b6b, 0 0 60px #ff6b6b;
+            }
+        }
+
+        .description {
+            font-size: 1.2em;
+            color: #555;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 1.5em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .submit-btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Loading animation */
+        .loading {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .progress-bar {
+            width: 80%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin: 20px auto;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: progress 3s ease-in-out;
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Modal/Popup */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 10% auto;
+            padding: 50px;
+            border-radius: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            animation: slideDown 0.5s ease;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content.loser {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content p {
+            color: white;
+            font-size: 1.3em;
+            line-height: 1.6;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 999;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .winner-emoji {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .loser-emoji {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .close-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 30px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .winner-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+
+        .reset-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .prize {
+                font-size: 1.8em;
+            }
+
+            .description {
+                font-size: 1em;
+            }
+
+            .submit-btn {
+                padding: 15px 40px;
+                font-size: 1.2em;
+            }
+
+            .modal-content {
+                padding: 30px 20px;
+            }
+
+            .modal-content h2 {
+                font-size: 2em;
+            }
+
+            .modal-content p {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated particles background -->
+    <div class="particles" id="particles"></div>
+
+
+
+    <div class="container">
+        <h1>🎁 GIVEAWAY TIME! 🎁</h1>
+        <div class="prize">SUMMIT 1</div>
+        <p class="description">
+            Kesempatan terbatas! Hanya <strong>1 orang tercepat</strong> yang akan mendapatkan hadiah Summit 1 eksklusif! 
+            <br><br>
+            Klik tombol di bawah sekarang juga!
+        </p>
+
+        <button class="submit-btn" id="submitBtn" onclick="submitGiveaway()">
+            🚀 AMBIL HADIAHNYA! 🚀
+        </button>
+
+        <div class="loading" id="loading">
+            <div class="spinner-container">
+                <div class="spinner"></div>
+            </div>
+            <div class="loading-text" id="loadingText">Memproses entry Anda...</div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for result -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content" id="modalContent">
+            <div id="modalBody"></div>
+            <button class="close-btn" onclick="closeModal()">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi untuk mendapatkan "fingerprint" unik dari browser
+        function getBrowserFingerprint() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.textBaseline = 'top';
+            ctx.font = '14px Arial';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#f60';
+            ctx.fillRect(125, 1, 62, 20);
+            ctx.fillStyle = '#069';
+            ctx.fillText('Browser Fingerprint', 2, 15);
+            
+            const fingerprint = canvas.toDataURL();
+            const hash = fingerprint.split(',')[1].substring(0, 50);
+            
+            const navigatorInfo = navigator.userAgent + 
+                                 navigator.language + 
+                                 screen.colorDepth + 
+                                 screen.width + 
+                                 screen.height;
+            
+            return hash + btoa(navigatorInfo).substring(0, 30);
+        }
+
+        // Fungsi untuk mendapatkan timestamp
+        function getTimestamp() {
+            return new Date().toISOString();
+        }
+
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Create confetti effect for winner
+        function createConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffa500', '#ff1493'];
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animation = `confetti-fall ${(Math.random() * 3 + 2)}s linear forwards`;
+                    confetti.style.animationDelay = '0s';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 20);
+            }
+        }
+
+        // Animasi loading text
+        function animateLoadingText() {
+            const texts = [
+                'Memproses entry Anda...',
+                'Memeriksa ketersediaan hadiah...',
+                'Menghubungi server...',
+                'Validasi data...',
+                'Hampir selesai...'
+            ];
+            let index = 0;
+            const loadingTextEl = document.getElementById('loadingText');
+            
+            const interval = setInterval(() => {
+                index = (index + 1) % texts.length;
+                loadingTextEl.textContent = texts[index];
+            }, 600);
+
+            return interval;
+        }
+
+        async function submitGiveaway() {
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            
+            // Disable button and show loading
+            submitBtn.disabled = true;
+            loading.classList.add('active');
+
+            // Mulai animasi loading text
+            const textInterval = animateLoadingText();
+
+            // Simulasi delay koneksi (1.5 - 3.5 detik)
+            const delay = Math.random() * 2000 + 1500;
+            
+            await new Promise(resolve => setTimeout(resolve, delay));
+
+            // Stop animasi loading text
+            clearInterval(textInterval);
+
+            // Cek apakah sudah ada pemenang
+            const winner = localStorage.getItem('giveaway_winner');
+            const fingerprint = getBrowserFingerprint();
+            
+            if (winner) {
+                // Sudah ada pemenang
+                const winnerData = JSON.parse(winner);
+                loading.classList.remove('active');
+                
+                showResult({
+                    status: 'failed',
+                    message: 'Maaf, hadiah sudah diambil oleh orang lain! 😢',
+                    winnerTime: winnerData.timestamp
+                });
+                
+                submitBtn.disabled = false;
+            } else {
+                // Belum ada pemenang, user ini jadi pemenang!
+                const winnerData = {
+                    fingerprint: fingerprint,
+                    timestamp: getTimestamp(),
+                    userAgent: navigator.userAgent
+                };
+                
+                localStorage.setItem('giveaway_winner', JSON.stringify(winnerData));
+                
+                loading.classList.remove('active');
+                
+                showResult({
+                    status: 'winner',
+                    message: '🎉 SELAMAT! Kamu adalah PEMENANG! 🎉',
+                    fingerprint: fingerprint.substring(0, 20) + '...',
+                    timestamp: winnerData.timestamp
+                });
+            }
+        }
+
+        function showResult(data) {
+            const modal = document.getElementById('resultModal');
+            const modalContent = document.getElementById('modalContent');
+            const modalBody = document.getElementById('modalBody');
+
+            if (data.status === 'winner') {
+                modalContent.classList.remove('loser');
+                modalBody.innerHTML = `
+                    <div class="winner-emoji">🎉</div>
+                    <h2>${data.message}</h2>
+                    <p>Selamat! Anda adalah orang <strong>PERTAMA</strong> yang berhasil mengklaim hadiah Summit 1!</p>
+                    <div class="winner-info">
+                        <p style="font-size: 0.9em; margin: 5px 0;"><strong>Browser ID:</strong><br>${data.fingerprint}</p>
+                        <p style="font-size: 0.9em; margin: 5px 0;"><strong>Waktu Menang:</strong><br>${new Date(data.timestamp).toLocaleString('id-ID')}</p>
+                    </div>
+                `;
+                createConfetti();
+                
+                // Sound effect (optional - bisa dihapus jika tidak ada file audio)
+                try {
+                    const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'); 
+                    audio.play();
+                } catch(e) {}
+            } else {
+                modalContent.classList.add('loser');
+                modalBody.innerHTML = `
+                    <div class="loser-emoji">😢</div>
+                    <h2>Yahh... Terlambat!</h2>
+                    <p>${data.message}</p>
+                    <p style="margin-top: 20px;">Hadiah sudah diambil pada:<br><strong>${new Date(data.winnerTime).toLocaleString('id-ID')}</strong></p>
+                    <p style="margin-top: 15px; font-size: 0.9em;">Nantikan giveaway berikutnya! 🎁</p>
+                `;
+            }
+
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('resultModal');
+            modal.style.display = 'none';
+        }
+
+        // Reset giveaway (untuk testing)
+        function resetGiveaway() {
+            if (confirm('Reset giveaway? Ini akan menghapus data pemenang.')) {
+                localStorage.removeItem('giveaway_winner');
+                alert('✅ Giveaway telah direset!');
+                location.reload();
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('resultModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Initialize particles on load
+        window.onload = function() {
+            createParticles();
+            
+            // Cek apakah sudah ada pemenang saat halaman dimuat
+            const winner = localStorage.getItem('giveaway_winner');
+            if (winner) {
+                console.log('⚠️ Sudah ada pemenang!', JSON.parse(winner));
+            }
+        }
+
+        // Prevent multiple tabs/windows exploitation
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'giveaway_winner' && e.newValue) {
+                // Ada pemenang baru dari tab lain
+                location.reload();
+            }
+        });
+    </script>
+</body>
+</html>
